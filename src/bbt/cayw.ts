@@ -8,10 +8,23 @@ import { getBibFromCiteKeys } from './jsonRPC';
 import { ZQueue } from './queue';
 
 export function getCiteKeyFromAny(item: any): CiteKey | null {
-  if (!item.citekey && !item.citationKey) return null;
+  if (!item) return null;
+
+  // Zotero/BBT spell the citation key differently depending on which endpoint
+  // and translator produced the item:
+  //
+  //   citekey        - BBT JSON-RPC (item.search, item.citationkey)
+  //   citationKey    - Zotero 8+ native citation key field
+  //   citation-key   - Better CSL JSON translator (used by the CAYW picker)
+  //
+  // Only the first two used to be checked here, so every item coming back from
+  // the picker resolved to null and the import stopped without saying why.
+  const key = item.citekey || item.citationKey || item['citation-key'];
+
+  if (!key) return null;
 
   return {
-    key: item.citekey || item.citationKey,
+    key,
     library: item.libraryID,
   };
 }
@@ -141,12 +154,27 @@ export async function getCiteKeys(
       })
       .filter((e: any) => !!e);
 
-    if (!citeKeys.length) {
+    // Picking nothing is a cancel, and cancelling should stay quiet. But if
+    // items *were* picked and none of them yielded a citation key, that is a
+    // real problem the user can act on — usually an item whose Better BibTeX
+    // key was never generated. Saying nothing here is what made the plugin look
+    // like it was doing nothing at all.
+    if (json.length && !citeKeys.length) {
+      console.error(
+        'Zotero Integration: no citation key on picked items',
+        json
+      );
+      new Notice(
+        'No citation key found on the selected item(s). In Zotero, right-click the item(s) → Better BibTeX → "Regenerate BibTeX key", then try again.',
+        10000
+      );
       return [];
     }
 
     return citeKeys;
   } catch (e) {
+    console.error(e);
+    new Notice(`Error retrieving cite key: ${e.message}`, 10000);
     return [];
   }
 }
