@@ -579,7 +579,7 @@ async function getTemplateData(
   item: any,
   lastImportDate: moment.Moment
 ) {
-  const firstAnnots = item.attachments.find(
+  const firstAnnots = (item.attachments ?? []).find(
     (a: any) => a.annotations?.length
   );
 
@@ -605,11 +605,31 @@ export async function exportToMarkdown(
     : await getCiteKeys(database);
   if (!citeKeys.length) return [];
 
-  const libraryID = citeKeys[0].library;
+  // Items picked through the Better CSL JSON translator do not always carry a
+  // libraryID. Passing undefined through to BBT yields no items and an empty
+  // note, so fall back to the user library — the same default runImport uses.
+  const libraryID = citeKeys[0].library ?? 1;
   let itemData: any;
   try {
     itemData = await getItemJSONFromCiteKeys(citeKeys, database, libraryID);
   } catch (e) {
+    console.error(e);
+    new Notice(`Error retrieving item data: ${e.message}`, 10000);
+    return [];
+  }
+
+  // getItemJSONFromCiteKeys reports its own errors and returns null rather than
+  // throwing, so the catch above does not cover it. Without this guard the
+  // for..of below throws "itemData is not iterable".
+  if (!itemData) return [];
+
+  if (!itemData.length) {
+    new Notice(
+      `No item data returned from Zotero for: ${citeKeys
+        .map((k) => k.key)
+        .join(', ')}. The citation key may not match an item in this library.`,
+      10000
+    );
     return [];
   }
 
@@ -676,7 +696,7 @@ export async function exportToMarkdown(
 
   for (let i = 0, len = itemData.length; i < len; i++) {
     const item = itemData[i];
-    const attachments = item.attachments as any[];
+    const attachments = (item.attachments as any[]) ?? [];
     const attachmentData = await getAttachmentData(item, database);
 
     if (!attachments.length) {
@@ -854,10 +874,8 @@ export async function renderCiteTemplate(params: RenderCiteTemplateParams) {
   for (const item of itemData) {
     await processItem(item, importDate, database, format.cslStyle);
 
-    const attachments = (item.attachments as any[]) || [];
-    const firstAnnots = item.attachments.find(
-      (a: any) => a.annotations?.length
-    );
+    const attachments = (item.attachments as any[]) ?? [];
+    const firstAnnots = attachments.find((a: any) => a.annotations?.length);
 
     const templateData = {
       attachment: firstAnnots || attachments.length ? attachments[0] : null,
@@ -906,7 +924,7 @@ export async function dataExplorerPrompt(settings: ZoteroConnectorSettings) {
   for (const item of itemData) {
     await processItem(item, importDate, database, style);
 
-    const attachments = item.attachments;
+    const attachments = (item.attachments as any[]) ?? [];
     const attachmentData = await getAttachmentData(item, database);
 
     for (const attachment of attachments) {
