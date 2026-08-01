@@ -13,4 +13,5 @@ declare module 'shell-path';
  * Declared with `var` rather than `const` so it is a property of `globalThis`,
  * which the tests rely on when they stub it out.
  */
+// eslint-disable-next-line no-var -- must be `var`; let/const are not properties of globalThis
 declare var app: import('obsidian').App;
