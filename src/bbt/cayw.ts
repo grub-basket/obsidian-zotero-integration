@@ -140,7 +140,128 @@ export interface CiteKey {
   library: number;
 }
 
+/**
+ * A citation as returned by Better BibTeX's `json` CAYW formatter.
+ *
+ * Unlike the Better CSL JSON translator, this carries the citation key
+ * directly, so it does not depend on the translator emitting a `citation-key`
+ * field, and it reports `itemType` so standalone notes can be told apart from
+ * regular items.
+ */
+export interface CAYWPick {
+  id: number;
+  citationKey: string;
+  itemType?: string;
+  title?: string;
+  note?: string;
+  uri?: string;
+  item?: any;
+}
+
+/**
+ * Whether Better BibTeX understands the `json` CAYW formatter.
+ *
+ * BBT resolves the formatter *after* the picker closes, so an unsupported
+ * formatter costs the user a pick before it errors. We remember the answer so
+ * that only ever happens once per session instead of on every citation.
+ */
+let supportsJSONFormatter: boolean | null = null;
+
+export async function getCAYWPicks(
+  database: DatabaseWithPort
+): Promise<CAYWPick[] | null> {
+  if (supportsJSONFormatter === false) return null;
+
+  // Returns [] rather than null: null means "fall back to the legacy path",
+  // but if Zotero is not reachable the legacy path cannot work either, and
+  // falling through only probes again and shows a second identical notice.
+  if (!(await isZoteroRunning(database))) return [];
+
+  const win = getCurrentWindow();
+  const modal = new LoadingModal(app, 'Awaiting item selection from Zotero...');
+  modal.open();
+
+  const qid = Symbol();
+  try {
+    await ZQueue.wait(qid);
+    const res = await request({
+      method: 'GET',
+      url: `http://127.0.0.1:${getPort(
+        database.database,
+        database.port
+      )}/better-bibtex/cayw?format=json`,
+      headers: defaultHeaders,
+    });
+
+    win.show();
+    modal.close();
+    ZQueue.end(qid);
+
+    const parsed = res ? JSON.parse(res) : [];
+    if (!Array.isArray(parsed)) throw new Error('Unexpected CAYW response');
+
+    supportsJSONFormatter = true;
+    return parsed as CAYWPick[];
+  } catch (e) {
+    win.show();
+    modal.close();
+    ZQueue.end(qid);
+
+    // Older Better BibTeX builds have no `json` formatter and answer with a
+    // 500. Fall back for this pick and skip straight to the legacy path from
+    // here on.
+    console.error('Zotero Integration: CAYW json formatter unavailable', e);
+    supportsJSONFormatter = false;
+
+    // The pick the user just made is lost, and the caller is about to reopen
+    // the picker. Say so, otherwise it just looks broken.
+    new Notice(
+      'This version of Better BibTeX does not support the newer citation endpoint. Falling back — please select the item again. Updating Better BibTeX will avoid this.',
+      10000
+    );
+
+    return null;
+  }
+}
+
 export async function getCiteKeys(
+  database: DatabaseWithPort
+): Promise<CiteKey[]> {
+  const picks = await getCAYWPicks(database);
+
+  if (picks) {
+    // Standalone notes have no citation key of their own, so they cannot be
+    // cited. Drop them rather than reporting them as missing keys.
+    const items = picks.filter((p) => p.itemType !== 'note');
+
+    const citeKeys = items
+      .filter((p) => p.citationKey)
+      .map((p) => ({
+        key: p.citationKey,
+        // Fall back to the user library when the serialized item carries no
+        // libraryID; passing undefined downstream yields an empty note.
+        library: p.item?.libraryID ?? 1,
+      }));
+
+    if (items.length && !citeKeys.length) {
+      console.error('Zotero Integration: picks carried no citation key', picks);
+      new Notice(
+        'No citation key found on the selected item(s). In Zotero, right-click the item(s) → Better BibTeX → "Regenerate BibTeX key", then try again.',
+        10000
+      );
+    }
+
+    return citeKeys;
+  }
+
+  return getCiteKeysLegacy(database);
+}
+
+/**
+ * Pre-`json`-formatter path: pick via the Better CSL JSON translator and read
+ * the citation key back off the exported items.
+ */
+async function getCiteKeysLegacy(
   database: DatabaseWithPort
 ): Promise<CiteKey[]> {
   try {
