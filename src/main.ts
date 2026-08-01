@@ -137,7 +137,7 @@ export default class ZoteroConnector extends Plugin {
       })
     );
 
-    app.workspace.trigger('parse-style-settings');
+    this.app.workspace.trigger('parse-style-settings');
 
     fixPath();
   }
@@ -151,7 +151,10 @@ export default class ZoteroConnector extends Plugin {
       this.removeExportCommand(f);
     });
 
-    this.app.workspace.detachLeavesOfType(viewType);
+    // Obsidian's plugin guidelines are explicit that a plugin should not detach
+    // its leaves in onunload — doing so destroys the user's layout on every
+    // reload/update. Obsidian tears down views registered via registerView by
+    // itself.
   }
 
   addFormatCommand(format: CitationFormat) {
@@ -274,7 +277,7 @@ export default class ZoteroConnector extends Plugin {
         (leaf) => (leaf.view as EditableFileView).file === note
       );
       if (open) {
-        app.workspace.revealLeaf(open);
+        this.app.workspace.revealLeaf(open);
       } else if (note instanceof TFile) {
         await this.app.workspace.getLeaf(true).openFile(note);
       }
@@ -296,15 +299,17 @@ export default class ZoteroConnector extends Plugin {
   }
 
   deactivateDataExplorer() {
-    this.app.workspace.detachLeavesOfType(viewType);
+    // detachLeavesOfType is deprecated; detach the leaves individually instead.
+    this.app.workspace
+      .getLeavesOfType(viewType)
+      .forEach((leaf) => leaf.detach());
   }
 
   async activateDataExplorer() {
     this.deactivateDataExplorer();
-    const leaf = this.app.workspace.createLeafBySplit(
-      this.app.workspace.activeLeaf,
-      'vertical'
-    );
+    // Replaces createLeafBySplit(workspace.activeLeaf, ...) — activeLeaf is
+    // deprecated and can be null, which would throw here.
+    const leaf = this.app.workspace.getLeaf('split', 'vertical');
 
     await leaf.setViewState({
       type: viewType,
@@ -321,7 +326,7 @@ export default class ZoteroConnector extends Plugin {
       _exeInternalVersion !== internalVersion
     ) {
       const modal = new LoadingModal(
-        app,
+        this.app,
         'Updating Obsidian Zotero Integration PDF Utility...'
       );
       modal.open();
