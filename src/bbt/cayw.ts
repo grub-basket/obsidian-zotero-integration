@@ -171,7 +171,11 @@ export async function getCAYWPicks(
   database: DatabaseWithPort
 ): Promise<CAYWPick[] | null> {
   if (supportsJSONFormatter === false) return null;
-  if (!(await isZoteroRunning(database))) return null;
+
+  // Returns [] rather than null: null means "fall back to the legacy path",
+  // but if Zotero is not reachable the legacy path cannot work either, and
+  // falling through only probes again and shows a second identical notice.
+  if (!(await isZoteroRunning(database))) return [];
 
   const win = getCurrentWindow();
   const modal = new LoadingModal(app, 'Awaiting item selection from Zotero...');
