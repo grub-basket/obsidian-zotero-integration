@@ -3,6 +3,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import which from 'which';
 
+import { showOpenDialogSync } from '../electron';
 import ZoteroConnector from '../main';
 import {
   CitationFormat,
@@ -446,11 +447,16 @@ function SettingsComponent({
           className="clickable-icon setting-editor-extra-setting-button"
           aria-label="Select the tesseract data directory"
           onClick={() => {
-            const path = require('electron').remote.dialog.showOpenDialogSync({
+            const path = showOpenDialogSync({
               properties: ['openDirectory'],
             });
 
-            if (path && path.length) {
+            if (path === null) {
+              new Notice(
+                'Unable to open a folder picker. Please type the path in manually.',
+                10000
+              );
+            } else if (path.length) {
               tessDataPathRef.current.value = path[0];
               updateSetting('pdfExportImageTessDataDir', path[0]);
             }

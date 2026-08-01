@@ -4,9 +4,7 @@ import { FileSystemAdapter, Notice } from 'obsidian';
 import os from 'os';
 import path from 'path';
 
-export function getCurrentWindow() {
-  return require('electron').remote.BrowserWindow.getFocusedWindow();
-}
+export { getCurrentWindow } from './electron';
 
 export function padNumber(n: number): string {
   return n < 10 ? `0${n}` : n.toString();

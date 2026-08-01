@@ -2,6 +2,8 @@ import download from 'download';
 import { Notice, debounce } from 'obsidian';
 import os from 'os';
 import React from 'react';
+
+import { showOpenDialogSync } from '../electron';
 import {
   checkEXEVersion,
   doesEXEExist,
@@ -165,11 +167,16 @@ export function AssetDownloader(props: {
         className="clickable-icon setting-editor-extra-setting-button"
         aria-label="Select the pdfannots2json executable"
         onClick={() => {
-          const path = require('electron').remote.dialog.showOpenDialogSync({
+          const path = showOpenDialogSync({
             properties: ['openFile'],
           });
 
-          if (path && path.length) {
+          if (path === null) {
+            new Notice(
+              'Unable to open a file picker. Please type the path in manually.',
+              10000
+            );
+          } else if (path.length) {
             setOverride(path[0]);
           }
         }}
