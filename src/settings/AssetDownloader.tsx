@@ -148,15 +148,16 @@ export function AssetDownloader(props: {
         target="_blank"
         rel="noreferrer"
       >
-        Download the executable here.
-      </a>{' '}
+        Download the pdfannots2json executable
+      </a>
+      .{' '}
       You may need to provide Obsidian the appropriate OS permissions to access
       the executable.
     </>
   );
 
   const Override = (
-    <SettingItem name="PDF Utility Path Override" description={overrideDesc}>
+    <SettingItem name="PDF utility path override" description={overrideDesc}>
       <input
         onChange={(e) => setOverride((e.target as HTMLInputElement).value)}
         type="text"
@@ -189,7 +190,7 @@ export function AssetDownloader(props: {
   if (exists && isUpToDate) {
     return (
       <>
-        <SettingItem name="PDF Utility" description={desc.join(' ')}>
+        <SettingItem name="PDF utility" description={desc.join(' ')}>
           <div className="zt-asset-success">
             <div className="zt-asset-success__icon">
               <Icon name="check-small" />
@@ -220,7 +221,7 @@ export function AssetDownloader(props: {
 
   return (
     <>
-      <SettingItem name="PDF Utility" description={descFrag}>
+      <SettingItem name="PDF utility" description={descFrag}>
         {!overridePath && (
           <button disabled={isLoading} onClick={handleDownload}>
             {isLoading ? 'Downloading...' : 'Download'}

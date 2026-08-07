@@ -162,7 +162,7 @@ export function CiteFormatSettings({
             Citation templates have access to a subset of the Zotero item's
             data. The item's first attachement is available under the{' '}
             <pre>attachment</pre> key. Annotations are not provided. Open the
-            data explorer from the command pallet to see available template
+            data explorer from the command palette to see available template
             data. Templates are written using{' '}
             <a
               href="https://mozilla.github.io/nunjucks/templating.html#variables"
@@ -177,7 +177,7 @@ export function CiteFormatSettings({
               target="_blank"
               rel="noreferrer"
             >
-              See the templating documentation here
+              See the templating documentation
             </a>
             .
           </div>
