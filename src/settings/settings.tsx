@@ -117,7 +117,7 @@ function SettingsComponent({
 
   return (
     <div>
-      <SettingItem name="General Settings" isHeading />
+      <SettingItem name="General" isHeading />
       <AssetDownloader settings={settings} updateSetting={updateSetting} />
       <SettingItem
         name="Database"
@@ -157,7 +157,7 @@ function SettingsComponent({
         </SettingItem>
       ) : null}
       <SettingItem
-        name="Note Import Location"
+        name="Note import location"
         description="Notes imported from Zotero will be added to this folder in your vault"
       >
         <input
@@ -210,8 +210,8 @@ function SettingsComponent({
         </select>
       </SettingItem>
       <SettingItem
-        name="Enable Annotation Concatenation"
-        description="Annotations extracted from PDFs that begin with '+' will be appended to the previous annotation. Note: Annotation ordering is not always consistent and you may not always acheive the desire concatenation result"
+        name="Enable annotation concatenation"
+        description="Annotations extracted from PDFs that begin with '+' will be appended to the previous annotation. Note: Annotation ordering is not always consistent and you may not always achieve the desired concatenation result"
       >
         <div
           onClick={() => {
@@ -223,10 +223,13 @@ function SettingsComponent({
           className={`checkbox-container${concat ? ' is-enabled' : ''}`}
         />
       </SettingItem>
-      <SettingItem name="Citation Formats" isHeading />
-      <SettingItem>
+      <SettingItem name="Citation formats" isHeading />
+      <SettingItem
+        name="Add a citation format"
+        description="Each format becomes its own command for inserting citations or a bibliography."
+      >
         <button onClick={addCite} className="mod-cta">
-          Add Citation Format
+          Add citation format
         </button>
       </SettingItem>
       {citeFormatState.map((f, i) => {
@@ -241,10 +244,13 @@ function SettingsComponent({
         );
       })}
 
-      <SettingItem name="Import Formats" isHeading />
-      <SettingItem>
+      <SettingItem name="Import formats" isHeading />
+      <SettingItem
+        name="Add an import format"
+        description="Each format becomes its own command for importing notes and annotations into your vault."
+      >
         <button onClick={addExport} className="mod-cta">
-          Add Import Format
+          Add import format
         </button>
       </SettingItem>
       {exportFormatState.map((f, i) => {
@@ -260,11 +266,11 @@ function SettingsComponent({
       })}
 
       <SettingItem
-        name="Import Image Settings"
+        name="Image import"
         description="Rectangle annotations will be extracted from PDFs as images."
         isHeading
       />
-      <SettingItem name="Image Format">
+      <SettingItem name="Image format">
         <select
           className="dropdown"
           defaultValue={settings.pdfExportImageFormat}
@@ -279,7 +285,7 @@ function SettingsComponent({
           <option value="png">png</option>
         </select>
       </SettingItem>
-      <SettingItem name="Image Quality (jpg only)">
+      <SettingItem name="Image quality (JPG only)">
         <input
           min="0"
           max="100"
@@ -319,7 +325,7 @@ function SettingsComponent({
             >
               tesseract
             </a>{' '}
-            be installed on your system. Tesseract can be installed from
+            be installed on your system. Tesseract can be installed from{' '}
             <a href="https://brew.sh/" target="_blank" rel="noreferrer">
               homebrew on mac
             </a>
@@ -329,7 +335,7 @@ function SettingsComponent({
               target="_blank"
               rel="noreferrer"
             >
-              here on windows
+              the Tesseract Windows installer
             </a>
             .
           </div>
@@ -392,7 +398,7 @@ function SettingsComponent({
         </div>
       </SettingItem>
       <SettingItem
-        name="Image OCR Language"
+        name="Image OCR language"
         description={
           <div>
             Optional: defaults to english. Multiple languages can be specified
@@ -403,7 +409,7 @@ function SettingsComponent({
               target="_blank"
               rel="noreferrer"
             >
-              Languages can be downloaded here
+              Download language files
             </a>
             . (See{' '}
             <a
@@ -411,7 +417,7 @@ function SettingsComponent({
               target="_blank"
               rel="noreferrer"
             >
-              here for a description of the language codes
+              a description of the language codes
             </a>
             )
           </div>

@@ -1,17 +1,21 @@
 .zt-format {
   border: 1px solid var(--background-modifier-border);
-  padding: 1rem;
+  padding: var(--size-4-4);
   background-color: var(--background-primary);
-  border-radius: 10px;
-  margin-bottom: 10px;
+  border-radius: var(--radius-m);
+  margin-bottom: var(--size-4-2);
 }
 
+/*
+ * The form used to be capped at 600px inside a full-width card, which left a
+ * large empty column down the right of the settings panel. Cap the inputs
+ * instead of the form so long help text can use the available width.
+ */
 .zt-format__form {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  margin-bottom: 1rem;
-  max-width: 600px;
+  margin-bottom: var(--size-4-4);
 }
 
 .zt-format__form:last-child {
@@ -19,9 +23,10 @@
 }
 
 .zt-format__label {
-  font-size: 0.9em;
-  font-weight: 600;
-  margin-bottom: 5px;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+  color: var(--text-normal);
+  margin-bottom: var(--size-4-1);
 }
 
 .is-deprecated .zt-format__label {
@@ -31,6 +36,7 @@
 .zt-format__input-wrapper {
   display: flex;
   align-items: center;
+  max-width: 600px;
 }
 
 .zt-format__input-wrapper textarea {
@@ -101,7 +107,8 @@
 }
 
 .zt-json-viewer__preview.error {
-  background-color: #ff000011;
+  background-color: var(--background-modifier-error);
+  border-color: var(--background-modifier-error);
   font-family: var(--font-monospace);
 }
 
@@ -132,11 +139,17 @@
   box-shadow: none !important;
 }
 
+/*
+ * Help text under an input. This used to be italic, which made whole
+ * paragraphs hard to read and looked nothing like Obsidian's own settings.
+ * Match the styling of .setting-item-description instead.
+ */
 .zt-format__input-note {
-  font-style: italic;
-  font-size: 0.9em;
-  padding-top: 10px;
-  margin-bottom: 10px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  line-height: var(--line-height-tight);
+  padding-top: var(--size-4-2);
+  max-width: 60em;
 }
 
 .zt-setting-item pre,

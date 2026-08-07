@@ -107,7 +107,7 @@ export function ExportFormatSettings({
       </div>
 
       <div className="zt-format__form">
-        <div className="zt-format__label">Output Path</div>
+        <div className="zt-format__label">Output path</div>
         <div className="zt-format__input-wrapper">
           <input
             onChange={onChangeStr}
@@ -124,7 +124,7 @@ export function ExportFormatSettings({
       </div>
 
       <div className="zt-format__form">
-        <div className="zt-format__label">Image Output Path</div>
+        <div className="zt-format__label">Image output path</div>
         <div className="zt-format__input-wrapper">
           <input
             onChange={onChangeStr}
@@ -141,7 +141,7 @@ export function ExportFormatSettings({
       </div>
 
       <div className="zt-format__form">
-        <div className="zt-format__label">Image Base Name</div>
+        <div className="zt-format__label">Image base name</div>
         <div className="zt-format__input-wrapper">
           <input
             onChange={onChangeStr}
@@ -161,7 +161,7 @@ export function ExportFormatSettings({
       </div>
 
       <div className="zt-format__form">
-        <div className="zt-format__label">Template File</div>
+        <div className="zt-format__label">Template file</div>
         <div className="zt-format__input-wrapper">
           <AsyncSelect
             noOptionsMessage={NoFileOptionMessage}
@@ -176,7 +176,7 @@ export function ExportFormatSettings({
           />
         </div>
         <div className="zt-format__input-note">
-          Open the data explorer from the command pallet to see available
+          Open the data explorer from the command palette to see available
           template data. Templates are written using{' '}
           <a
             href="https://mozilla.github.io/nunjucks/templating.html#variables"
@@ -191,7 +191,7 @@ export function ExportFormatSettings({
             target="_blank"
             rel="noreferrer"
           >
-            See the templating documentation here
+            See the templating documentation
           </a>
           .
         </div>
@@ -223,7 +223,7 @@ export function ExportFormatSettings({
               target="_blank"
               rel="noreferrer"
             >
-              See the templating documentation here
+              See the templating documentation
             </a>
             .
           </div>
@@ -256,7 +256,7 @@ export function ExportFormatSettings({
               target="_blank"
               rel="noreferrer"
             >
-              See the templating documentation here
+              See the templating documentation
             </a>
             .
           </div>
@@ -289,7 +289,7 @@ export function ExportFormatSettings({
               target="_blank"
               rel="noreferrer"
             >
-              See the templating documentation here
+              See the templating documentation
             </a>
             .
           </div>
@@ -297,7 +297,7 @@ export function ExportFormatSettings({
       )}
 
       <div className="zt-format__form">
-        <div className="zt-format__label">Bibliography Style</div>
+        <div className="zt-format__label">Bibliography style</div>
         <div className="zt-format__input-wrapper">
           <AsyncSelect
             noOptionsMessage={NoOptionMessage}
