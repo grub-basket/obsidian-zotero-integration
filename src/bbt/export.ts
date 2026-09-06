@@ -37,12 +37,37 @@ import {
   wrapAnnotationTemplate,
 } from './template.helpers';
 
+/**
+ * Hard ceiling on how far the relations walk will follow links outward.
+ *
+ * The visited-set below is the real cycle guard. This is a backstop for items
+ * that carry no stable identity, where the visited-set has nothing to key on
+ * and therefore cannot stop a loop on its own. Depth 10 is far beyond any
+ * sensible chain of related items.
+ */
+const MAX_RELATION_DEPTH = 10;
+
+/**
+ * Stable identity for an item or note, used to stop the relations walk
+ * revisiting something it has already processed.
+ */
+function getItemIdentity(item: any): string | null {
+  if (!item) return null;
+  return (
+    item.uri ||
+    item.itemKey ||
+    (item.key ? `${item.libraryID ?? ''}:${item.key}` : null)
+  );
+}
+
 async function processNote(
   citeKey: CiteKey,
   note: any,
   importDate: moment.Moment,
   database: DatabaseWithPort,
-  cslStyle?: string
+  cslStyle: string | undefined,
+  visited: Set<string>,
+  depth: number
 ) {
   if (note.note) {
     note.note = htmlToMarkdown(
@@ -61,7 +86,9 @@ async function processNote(
     citeKey.library,
     importDate,
     database,
-    cslStyle
+    cslStyle,
+    visited,
+    depth
   );
 }
 
@@ -239,8 +266,12 @@ async function getRelations(
   libraryID: any,
   importDate: moment.Moment,
   database: DatabaseWithPort,
-  cslStyle?: string
+  cslStyle: string | undefined,
+  visited: Set<string>,
+  depth: number
 ) {
+  if (depth >= MAX_RELATION_DEPTH) return [];
+
   if (item.relations && !Array.isArray(item.relations)) {
     const relations: string[] = [];
     for (const val of Object.values(item.relations)) {
@@ -257,9 +288,16 @@ async function getRelations(
   );
 
   for (const related of relatedItems) {
-    if (getCiteKeyFromAny(related)) {
-      await processItem(related, importDate, database, cslStyle, true);
-    }
+    if (!getCiteKeyFromAny(related)) continue;
+    await processItem(
+      related,
+      importDate,
+      database,
+      cslStyle,
+      true,
+      visited,
+      depth + 1
+    );
   }
 
   return relatedItems;
@@ -270,8 +308,23 @@ async function processItem(
   importDate: moment.Moment,
   database: DatabaseWithPort,
   cslStyle?: string,
-  skipRelations?: boolean
+  skipRelations?: boolean,
+  visited: Set<string> = new Set(),
+  depth = 0
 ) {
+  // Zotero's "Related" links are reciprocal: relating A to B writes the
+  // relation onto both items. Walking them without remembering where we have
+  // been means A -> B -> A -> B forever. skipRelations alone does not help,
+  // because the walk re-enters through each item's notes, and processNote
+  // calls getRelations unconditionally.
+  //
+  // On a second encounter we still normalise the item's own fields, so a
+  // related item reached twice is not left raw, but we do not walk out of it
+  // again. That bounds the recursion without changing the rendered output.
+  const ownId = getItemIdentity(item);
+  const alreadyVisited = ownId ? visited.has(ownId) : false;
+  if (ownId) visited.add(ownId);
+
   const citekey = getCiteKeyFromAny(item);
   item.importDate = importDate;
   // legacy
@@ -319,9 +372,17 @@ async function processItem(
     }
   }
 
-  if (item.notes) {
+  if (item.notes && !alreadyVisited) {
     for (const note of item.notes) {
-      await processNote(citekey, note, importDate, database, cslStyle);
+      await processNote(
+        citekey,
+        note,
+        importDate,
+        database,
+        cslStyle,
+        visited,
+        depth
+      );
     }
   }
 
@@ -331,13 +392,15 @@ async function processItem(
     }
   }
 
-  if (!skipRelations) {
+  if (!skipRelations && !alreadyVisited) {
     item.relations = await getRelations(
       item,
       item.libraryID,
       importDate,
       database,
-      cslStyle
+      cslStyle,
+      visited,
+      depth
     );
   }
 }
