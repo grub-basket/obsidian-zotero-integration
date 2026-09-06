@@ -1,4 +1,4 @@
-import { Notice, request } from 'obsidian';
+import { Notice } from 'obsidian';
 
 import { getCurrentWindow } from '../helpers';
 import { CitationFormat, DatabaseWithPort } from '../types';
@@ -6,6 +6,11 @@ import { LoadingModal } from './LoadingModal';
 import { defaultHeaders, getPort } from './helpers';
 import { getBibFromCiteKeys } from './jsonRPC';
 import { ZQueue } from './queue';
+import {
+  ZOTERO_PICKER_TIMEOUT_MS,
+  ZoteroTimeoutError,
+  zoteroRequest,
+} from './request';
 
 export function getCiteKeyFromAny(item: any): CiteKey | null {
   if (!item) return null;
@@ -48,7 +53,7 @@ export async function isZoteroRunning(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    const res = await request({
+    const res = await zoteroRequest({
       method: 'GET',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -64,11 +69,16 @@ export async function isZoteroRunning(
     return cachedIsRunning;
   } catch (e) {
     modal?.close();
-    !silent &&
-      new Notice(
-        'Cannot connect to Zotero. Please ensure it is running and the Better BibTeX plugin is installed',
-        10000
-      );
+
+    // A timeout and a refused connection are different problems and need
+    // different advice. Telling someone to check Zotero is running is useless
+    // when it is running and simply not answering.
+    const message =
+      e instanceof ZoteroTimeoutError
+        ? e.message
+        : 'Cannot connect to Zotero. Please ensure it is running and the Better BibTeX plugin is installed';
+
+    !silent && new Notice(message, 10000);
     ZQueue.end(qid);
     return false;
   }
@@ -112,14 +122,17 @@ export async function getCAYW(
     }
 
     await ZQueue.wait(qid);
-    const res = await request({
-      method: 'GET',
-      url: `http://127.0.0.1:${getPort(
-        database.database,
-        database.port
-      )}/better-bibtex/cayw?${getQueryParams(format)}`,
-      headers: defaultHeaders,
-    });
+    const res = await zoteroRequest(
+      {
+        method: 'GET',
+        url: `http://127.0.0.1:${getPort(
+          database.database,
+          database.port
+        )}/better-bibtex/cayw?${getQueryParams(format)}`,
+        headers: defaultHeaders,
+      },
+      ZOTERO_PICKER_TIMEOUT_MS
+    );
 
     win.show();
     modal.close();
@@ -184,14 +197,17 @@ export async function getCAYWPicks(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    const res = await request({
-      method: 'GET',
-      url: `http://127.0.0.1:${getPort(
-        database.database,
-        database.port
-      )}/better-bibtex/cayw?format=json`,
-      headers: defaultHeaders,
-    });
+    const res = await zoteroRequest(
+      {
+        method: 'GET',
+        url: `http://127.0.0.1:${getPort(
+          database.database,
+          database.port
+        )}/better-bibtex/cayw?format=json`,
+        headers: defaultHeaders,
+      },
+      ZOTERO_PICKER_TIMEOUT_MS
+    );
 
     win.show();
     modal.close();
@@ -216,7 +232,7 @@ export async function getCAYWPicks(
     // The pick the user just made is lost, and the caller is about to reopen
     // the picker. Say so, otherwise it just looks broken.
     new Notice(
-      'This version of Better BibTeX does not support the newer citation endpoint. Falling back — please select the item again. Updating Better BibTeX will avoid this.',
+      'This version of Better BibTeX does not support the newer citation endpoint. Falling back. Please select the item again. Updating Better BibTeX will avoid this.',
       10000
     );
 
@@ -312,14 +328,17 @@ export async function getCAYWJSON(database: DatabaseWithPort) {
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    const res = await request({
-      method: 'GET',
-      url: `http://127.0.0.1:${getPort(
-        database.database,
-        database.port
-      )}/better-bibtex/cayw?format=translate&translator=36a3b0b5-bad0-4a04-b79b-441c7cef77db&exportNotes=false`,
-      headers: defaultHeaders,
-    });
+    const res = await zoteroRequest(
+      {
+        method: 'GET',
+        url: `http://127.0.0.1:${getPort(
+          database.database,
+          database.port
+        )}/better-bibtex/cayw?format=translate&translator=36a3b0b5-bad0-4a04-b79b-441c7cef77db&exportNotes=false`,
+        headers: defaultHeaders,
+      },
+      ZOTERO_PICKER_TIMEOUT_MS
+    );
 
     win.show();
 

@@ -298,8 +298,16 @@ export class Queue<T = unknown> {
    */
   end(hash: T): void {
     const me = this.queueRunning.get(hash);
-    if (me === undefined)
-      throw new Error('async-await-queue: queue desync for ' + hash);
+
+    // Ending a job twice used to throw. Several callers release the slot and
+    // then parse the response, so a malformed response sent them into their
+    // catch block, which released the slot a second time and turned a
+    // recoverable parse error into an unhandled exception. Releasing an
+    // already-released slot is harmless, so warn rather than throw.
+    if (me === undefined) {
+      console.warn('async-await-queue: queue desync for', hash);
+      return;
+    }
 
     this.queueRunning.delete(hash);
     me.finish.signal();
