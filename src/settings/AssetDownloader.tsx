@@ -2,8 +2,6 @@ import download from 'download';
 import { Notice, debounce } from 'obsidian';
 import os from 'os';
 import React from 'react';
-
-import { showOpenDialogSync } from '../electron';
 import {
   checkEXEVersion,
   doesEXEExist,
@@ -17,6 +15,7 @@ import {
 } from 'src/helpers';
 import { ZoteroConnectorSettings } from 'src/types';
 
+import { showOpenDialogSync } from '../electron';
 import { Icon } from './Icon';
 import { SettingItem } from './SettingItem';
 
@@ -150,9 +149,8 @@ export function AssetDownloader(props: {
       >
         Download the pdfannots2json executable
       </a>
-      .{' '}
-      You may need to provide Obsidian the appropriate OS permissions to access
-      the executable.
+      . You may need to provide Obsidian the appropriate OS permissions to
+      access the executable.
     </>
   );
 
