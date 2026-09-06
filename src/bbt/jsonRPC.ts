@@ -1,4 +1,4 @@
-import { Notice, htmlToMarkdown, moment, request } from 'obsidian';
+import { Notice, htmlToMarkdown, moment } from 'obsidian';
 
 import { padNumber } from '../helpers';
 import { CiteKeyExport, DatabaseWithPort } from '../types';
@@ -6,6 +6,7 @@ import { LoadingModal } from './LoadingModal';
 import { CiteKey, getCiteKeyFromAny, isZoteroRunning } from './cayw';
 import { defaultHeaders, getPort } from './helpers';
 import { ZQueue } from './queue';
+import { zoteroRequest } from './request';
 
 export async function getNotesFromCiteKeys(
   citeKeys: CiteKey[],
@@ -19,7 +20,7 @@ export async function getNotesFromCiteKeys(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -64,7 +65,7 @@ export async function getCollectionFromCiteKey(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -126,7 +127,7 @@ export async function getAttachmentsFromCiteKey(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -188,7 +189,7 @@ export async function getLibForCiteKey(
     }
 
     await ZQueue.wait(qid);
-    const res = await request({
+    const res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -262,7 +263,7 @@ export async function getBibFromCiteKeys(
     }
 
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -320,7 +321,7 @@ export async function getItemJSONFromCiteKeys(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -380,7 +381,7 @@ export async function getItemJSONFromRelations(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -463,7 +464,7 @@ export async function getIssueDateFromCiteKey(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -533,7 +534,7 @@ export async function execSearch(term: string, database: DatabaseWithPort) {
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -572,7 +573,7 @@ export async function getCiteKeyExport(
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    const res = await request({
+    const res = await zoteroRequest({
       method: 'GET',
       url: `http://127.0.0.1:${getPort(
         database.database,
@@ -618,7 +619,7 @@ export async function getUserGroups(database: DatabaseWithPort) {
   const qid = Symbol();
   try {
     await ZQueue.wait(qid);
-    res = await request({
+    res = await zoteroRequest({
       method: 'POST',
       url: `http://127.0.0.1:${getPort(
         database.database,
